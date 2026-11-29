@@ -723,7 +723,8 @@ update_src_pos(int64_t *src_pos, int64_t increment)
 static PyObject *
 mod_patch(PyObject *module, PyObject *args)
 {
-    char *src, *dst, *control_block, *diff_block, *extra_block;
+    char *src, *control_block, *diff_block, *extra_block;
+    unsigned char *dst;
     Py_ssize_t src_len, control_len;
     Py_ssize_t diff_remaining, extra_remaining, dst_remaining, i;
     PyObject *result;
@@ -750,7 +751,7 @@ mod_patch(PyObject *module, PyObject *args)
     result = PyBytes_FromStringAndSize(NULL, dst_remaining);
     if (result == NULL)
         return NULL;
-    dst = PyBytes_AS_STRING(result);
+    dst = (unsigned char *) PyBytes_AS_STRING(result);
 
     for (i = 0; i < control_len; i += 24) {
         int64_t x, y, z, j;
@@ -766,7 +767,7 @@ mod_patch(PyObject *module, PyObject *args)
         for (j = 0; j < x; j++) {
             /* Check bounds without overflowing src_pos + j. */
             if (src_pos >= -j && src_pos < src_len - j)
-                dst[j] += src[src_pos + j];
+                dst[j] += (unsigned char) src[src_pos + j];
         }
         dst += x;
         dst_remaining -= x;
